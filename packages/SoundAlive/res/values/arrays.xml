@@ -60,6 +60,20 @@
         <item>5</item>
     </string-array>
 
+    <string-array name="adapt_sound_profile_entries_default">
+        <item>@string/adapt_sound_profile_off</item>
+        <item>@string/adapt_sound_profile_under_30</item>
+        <item>@string/adapt_sound_profile_30_to_60</item>
+        <item>@string/adapt_sound_profile_over_60</item>
+    </string-array>
+
+    <string-array name="adapt_sound_profile_values_default" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
     <string-array name="adapt_sound_profile_entries">
         <item>@string/adapt_sound_profile_off</item>
         <item>@string/adapt_sound_profile_under_30</item>

@@ -80,8 +80,9 @@ object SoundAliveCore {
     const val MIN_BAND_LEVEL_DB = -12
     const val MAX_BAND_LEVEL_DB = 12
 
-    // Preference keys shared between SoundAliveFragment and BootCompletedReceiver
+    // Preference keys shared between SoundAliveFragment, EqualizerFragment, and BootCompletedReceiver
     const val PREF_ENABLE = "soundalive_enable"
+    const val PREF_EQ_SCREEN = "soundalive_eq_screen"
     const val PREF_PRESET = "soundalive_preset"
     const val PREF_BAND_PREFIX = "soundalive_band_"
     const val PREF_CUSTOM_BAND_PREFIX = "soundalive_custom_band_"
@@ -212,6 +213,25 @@ object SoundAliveCore {
             )
         }
         editor.apply()
+    }
+
+    fun getSavedPreset(context: Context): Int {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getString(PREF_PRESET, PRESET_NORMAL.toString())?.toIntOrNull()
+            ?.coerceIn(PRESET_NORMAL, PRESET_CUSTOM) ?: PRESET_NORMAL
+    }
+
+    fun getPresetName(context: Context): String {
+        val resId =
+            when (getSavedPreset(context)) {
+                PRESET_POP -> R.string.soundalive_preset_pop
+                PRESET_CLASSIC -> R.string.soundalive_preset_classic
+                PRESET_JAZZ -> R.string.soundalive_preset_jazz
+                PRESET_ROCK -> R.string.soundalive_preset_rock
+                PRESET_CUSTOM -> R.string.soundalive_preset_custom
+                else -> R.string.soundalive_preset_normal
+            }
+        return context.getString(resId)
     }
 
     fun applyPreset(context: Context, preset: Int): IntArray {

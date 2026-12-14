@@ -36,6 +36,11 @@
         </activity>
 
         <activity
+            android:name=".EqualizerActivity"
+            android:exported="false"
+            android:label="@string/soundalive_eq_category" />
+
+        <activity
             android:name=".AdaptSoundActivity"
             android:exported="false"
             android:label="@string/adapt_sound_title" />

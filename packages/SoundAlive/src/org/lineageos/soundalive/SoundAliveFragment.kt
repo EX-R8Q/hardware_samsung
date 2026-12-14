@@ -12,7 +12,6 @@ import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 import com.android.settingslib.widget.MainSwitchPreference
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
-import com.android.settingslib.widget.SliderPreference
 
 class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPreferenceChangeListener {
 
@@ -20,9 +19,8 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
     private lateinit var dolbyEnablePref: SwitchPreferenceCompat
     private lateinit var dolbyProfilePref: ListPreference
     private lateinit var adaptSoundPref: Preference
-    private lateinit var presetPref: ListPreference
+    private lateinit var equalizerPref: Preference
     private lateinit var concertHallPref: ListPreference
-    private lateinit var bandSliders: List<SliderPreference>
 
     private val strengthPrefs = mutableMapOf<String, Int>()
 
@@ -52,25 +50,10 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
             true
         }
 
-        presetPref = findPreference<ListPreference>(SoundAliveCore.PREF_PRESET)!!
-        presetPref.onPreferenceChangeListener = this
-
-        bandSliders =
-            List(SoundAliveCore.NUM_BANDS) { band ->
-                findPreference<SliderPreference>("${SoundAliveCore.PREF_BAND_PREFIX}$band")!!.apply {
-                    setMin(SoundAliveCore.MIN_BAND_LEVEL_DB)
-                    setMax(SoundAliveCore.MAX_BAND_LEVEL_DB)
-                    setSliderIncrement(1)
-                    setShowSliderValue(true)
-                    setUpdatesContinuously(true)
-                    setTextStart(R.string.soundalive_db_min)
-                    setTextEnd(R.string.soundalive_db_max)
-                    onPreferenceChangeListener = this@SoundAliveFragment
-                }
-            }
-
-        findPreference<Preference>(PREF_EQ_RESET)!!.setOnPreferenceClickListener {
-            resetEqualizer()
+        equalizerPref = findPreference<Preference>(SoundAliveCore.PREF_EQ_SCREEN)!!
+        equalizerPref.summary = SoundAliveCore.getPresetName(requireContext())
+        equalizerPref.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), EqualizerActivity::class.java))
             true
         }
 
@@ -89,15 +72,6 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
 
         concertHallPref = findPreference<ListPreference>(SoundAliveCore.PREF_CONCERT_HALL)!!
         concertHallPref.onPreferenceChangeListener = this
-
-        val currentPreset = presetPref.value?.toIntOrNull() ?: SoundAliveCore.PRESET_NORMAL
-        val initialBands =
-            if (currentPreset == SoundAliveCore.PRESET_CUSTOM) {
-                SoundAliveCore.getCustomBands(requireContext())
-            } else {
-                SoundAliveCore.getPresetBands(requireContext(), currentPreset)
-            }
-        updateSliders(initialBands)
     }
 
     override fun onResume() {
@@ -107,6 +81,7 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
         }
         adaptSoundPref.isEnabled = AdaptSoundCore.isAvailable()
         adaptSoundPref.summary = AdaptSoundCore.getSummary(requireContext())
+        equalizerPref.summary = SoundAliveCore.getPresetName(requireContext())
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
@@ -124,11 +99,6 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
                     DolbyCore.setProfile(profile)
                 }
             }
-            preference == presetPref -> {
-                val preset = (newValue as String).toIntOrNull() ?: SoundAliveCore.PRESET_NORMAL
-                val levels = SoundAliveCore.applyPreset(requireContext(), preset)
-                updateSliders(levels)
-            }
             preference == concertHallPref -> {
                 val mode = (newValue as String).toIntOrNull() ?: SoundAliveCore.CONCERT_HALL_OFF
                 SoundAliveCore.setConcertHallMode(mode, switchBar.isChecked)
@@ -137,40 +107,7 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
                 val subParam = strengthPrefs.getValue(key)
                 SoundAliveCore.setStrength(subParam, newValue as Boolean)
             }
-            key.startsWith(SoundAliveCore.PREF_BAND_PREFIX) -> {
-                val band = key.removePrefix(SoundAliveCore.PREF_BAND_PREFIX).toIntOrNull()
-                if (band != null && band in 0 until SoundAliveCore.NUM_BANDS) {
-                    val level = newValue as Int
-                    SoundAliveCore.setBandLevel(band, level)
-                    val customLevels =
-                        IntArray(SoundAliveCore.NUM_BANDS) { i ->
-                            if (i == band) level else bandSliders[i].value
-                        }
-                    SoundAliveCore.saveCustomBands(requireContext(), customLevels)
-                    if (presetPref.value != SoundAliveCore.PRESET_CUSTOM.toString()) {
-                        presetPref.value = SoundAliveCore.PRESET_CUSTOM.toString()
-                    }
-                }
-            }
         }
         return true
-    }
-
-    private fun updateSliders(levels: IntArray) {
-        for (i in 0 until SoundAliveCore.NUM_BANDS) {
-            bandSliders[i].value = levels[i]
-        }
-    }
-
-    private fun resetEqualizer() {
-        val flat = IntArray(SoundAliveCore.NUM_BANDS)
-        SoundAliveCore.saveCustomBands(requireContext(), flat)
-        SoundAliveCore.applyPreset(requireContext(), SoundAliveCore.PRESET_NORMAL)
-        presetPref.value = SoundAliveCore.PRESET_NORMAL.toString()
-        updateSliders(flat)
-    }
-
-    companion object {
-        private const val PREF_EQ_RESET = "soundalive_eq_reset"
     }
 }

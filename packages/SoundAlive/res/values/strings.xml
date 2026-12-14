@@ -15,6 +15,7 @@
 
     <!-- Equalizer -->
     <string name="soundalive_eq_category">Equalizer</string>
+    <string name="soundalive_eq_bands_category">Frequency bands</string>
     <string name="soundalive_preset_title">Preset</string>
     <string name="soundalive_preset_normal">Normal</string>
     <string name="soundalive_preset_pop">Pop</string>
@@ -76,7 +77,7 @@
 
     <!-- Adapt Sound -->
     <string name="adapt_sound_title">Adapt Sound</string>
-    <string name="adapt_sound_top_intro_summary">Personalize headphone audio for your ears using age-based presets, a hearing test, or per-ear frequency tuning</string>
+    <string name="adapt_sound_top_intro_summary">Personalize headphone audio for your ears using age-based presets or a hearing test</string>
     <string name="adapt_sound_profile_category">Profile</string>
     <string name="adapt_sound_profile_title">Hearing profile</string>
     <string name="adapt_sound_profile_off">Off</string>
@@ -90,12 +91,11 @@
     <string name="adapt_sound_pref_soft">Soft</string>
     <string name="adapt_sound_hearing_test_title">Personalize your sound</string>
     <string name="adapt_sound_hearing_test_summary">Take a hearing test with headphones to measure each ear</string>
-    <string name="adapt_sound_reset_title">Reset personalized profile</string>
-    <string name="adapt_sound_reset_summary">Restore flat response for custom left and right ear bands</string>
-    <string name="adapt_sound_left_ear_category">Left ear</string>
-    <string name="adapt_sound_right_ear_category">Right ear</string>
-    <string name="adapt_sound_gain_min" translatable="false">5</string>
-    <string name="adapt_sound_gain_max" translatable="false">40</string>
+    <string name="adapt_sound_reset_title">Delete personalized profile</string>
+    <string name="adapt_sound_reset_summary">Remove saved hearing test results</string>
+    <string name="adapt_sound_response_category">Frequency response</string>
+    <string name="adapt_sound_graph_subtitle_off">Off (no boost applied)</string>
+    <string name="adapt_sound_graph_subtitle_active">%1$s • 250 Hz – 8 kHz boost curve</string>
     <string name="adapt_sound_ear_left">Left ear</string>
     <string name="adapt_sound_ear_right">Right ear</string>
     <string name="adapt_sound_test_intro_body">Find a quiet place, put on your headphones, and set media volume to about 50–60%. You will hear 36 short beeps across 6 frequencies in each ear. Tap Yes if you can hear the beep, or No if you cannot.</string>

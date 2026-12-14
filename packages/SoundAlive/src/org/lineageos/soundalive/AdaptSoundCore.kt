@@ -68,7 +68,8 @@ object AdaptSoundCore {
     const val PREF_SOUND_PREF = "adapt_sound_preference"
     const val PREF_HEARING_TEST = "adapt_sound_hearing_test"
     const val PREF_RESET = "adapt_sound_reset"
-    const val PREF_BAND_PREFIX = "adapt_sound_band_"
+    const val PREF_GRAPH = "adapt_sound_graph"
+    const val PREF_HAS_PERSONALIZED = "adapt_sound_has_personalized"
     const val PREF_CUSTOM_BAND_PREFIX = "adapt_sound_custom_band_"
 
     private val lock = Any()
@@ -221,15 +222,39 @@ object AdaptSoundCore {
         return gains
     }
 
+    fun hasPersonalizedProfile(context: Context): Boolean {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        return prefs.getBoolean(PREF_HAS_PERSONALIZED, false) ||
+            getSavedProfile(context) == PROFILE_CUSTOM
+    }
+
     fun applyCustomTestResult(context: Context, gains: IntArray) {
         if (gains.size != TOTAL_BANDS) return
         saveCustomGains(context, gains)
         PreferenceManager.getDefaultSharedPreferences(context)
             .edit()
+            .putBoolean(PREF_HAS_PERSONALIZED, true)
             .putString(PREF_PROFILE, PROFILE_CUSTOM.toString())
             .apply()
         setGains(gains)
         withEffect { it.enabled = true }
+    }
+
+    fun clearPersonalizedProfile(context: Context) {
+        val wasCustom = getSavedProfile(context) == PROFILE_CUSTOM
+        saveCustomGains(context, FLAT_GAINS)
+        val editor =
+            PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putBoolean(PREF_HAS_PERSONALIZED, false)
+        if (wasCustom) {
+            editor.putString(PREF_PROFILE, PROFILE_OFF.toString())
+        }
+        editor.apply()
+        if (wasCustom) {
+            setGains(FLAT_GAINS)
+            withEffect { it.enabled = false }
+        }
     }
 
     fun setTemporarilyBypassed(context: Context, bypassed: Boolean) {
