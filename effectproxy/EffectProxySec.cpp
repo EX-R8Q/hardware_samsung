@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <atomic>
 #include <new>
 
 #include <hardware/audio.h>
@@ -43,6 +44,8 @@ struct EffectContext {
     effect_uuid_t uuid;
     char* replyData;
     uint32_t replySize;
+    std::atomic<bool> enabled;
+    size_t frameSizeBytes;
 };
 
 // Stub descriptor returned during initial factory load; replaced by the SW
@@ -65,6 +68,20 @@ int Effect_process(effect_handle_t self, audio_buffer_t* inBuffer, audio_buffer_
     }
 
     if (pContext->index == SUB_FX_HOST && pContext->eHandle[SUB_FX_HOST] != nullptr) {
+        // Samsung's SW effects (e.g. libaudiosaplus_sec.so) keep returning 0
+        // after EFFECT_CMD_DISABLE, causing AudioFlinger to keep calling
+        // process() until MAX_DISABLE_TIME_MS expires (~5-10s). Return -ENODATA
+        // immediately once disabled so AudioFlinger transitions to IDLE on the
+        // very next buffer.
+        if (!pContext->enabled.load(std::memory_order_acquire)) {
+            if (inBuffer != nullptr && outBuffer != nullptr && inBuffer->raw != nullptr &&
+                outBuffer->raw != nullptr && inBuffer->raw != outBuffer->raw &&
+                pContext->frameSizeBytes > 0) {
+                memcpy(outBuffer->raw, inBuffer->raw,
+                       inBuffer->frameCount * pContext->frameSizeBytes);
+            }
+            return -ENODATA;
+        }
         return (*pContext->eHandle[SUB_FX_HOST])
                 ->process(pContext->eHandle[SUB_FX_HOST], inBuffer, outBuffer);
     }
@@ -181,6 +198,21 @@ int Effect_command(effect_handle_t self, uint32_t cmdCode, uint32_t cmdSize, voi
                           pReplyData == nullptr ? nullptr : pContext->replyData);
     }
 
+    if (status == 0) {
+        if (cmdCode == EFFECT_CMD_ENABLE) {
+            pContext->enabled.store(true, std::memory_order_release);
+        } else if (cmdCode == EFFECT_CMD_DISABLE) {
+            pContext->enabled.store(false, std::memory_order_release);
+        } else if (cmdCode == EFFECT_CMD_SET_CONFIG && pCmdData != nullptr &&
+                   cmdSize >= sizeof(effect_config_t)) {
+            const auto* cfg = reinterpret_cast<const effect_config_t*>(pCmdData);
+            const uint32_t ch = audio_channel_count_from_out_mask(cfg->outputCfg.channels);
+            const size_t bps =
+                    audio_bytes_per_sample(static_cast<audio_format_t>(cfg->outputCfg.format));
+            pContext->frameSizeBytes = ch * bps;
+        }
+    }
+
     return status;
 }
 
@@ -220,6 +252,8 @@ int EffectProxyCreate(const effect_uuid_t* uuid, int32_t sessionId, int32_t ioId
     pContext->uuid = *uuid;
     pContext->common_itfe = &gEffectInterface;
     pContext->index = SUB_FX_HOST;
+    pContext->enabled.store(false, std::memory_order_relaxed);
+    pContext->frameSizeBytes = 0;
     pContext->eHandle[SUB_FX_HOST] = nullptr;
     pContext->eHandle[SUB_FX_OFFLOAD] = nullptr;
 

@@ -144,13 +144,26 @@ object SoundAliveCore {
 
     fun isEnabled(): Boolean = withSaEffect { it.enabled } ?: false
 
-    fun setEnabled(enabled: Boolean, concertHallMode: Int = CONCERT_HALL_OFF) {
-        withSaEffect { it.enabled = enabled }
-        if (!enabled) {
-            withMySpaceEffect { it.enabled = false }
+    fun setEnabled(context: Context, enabled: Boolean) {
+        if (enabled) {
+            applySavedParameters(context, true)
         } else {
-            applyMySpaceMode(concertHallMode)
+            // Offload_SoundAliveSec ignores EFFECT_CMD_DISABLE without resetting
+            // ADSP "SA data", so push neutral flat parameters before disabling.
+            resetEffectsToNeutral()
+            withSaEffect { it.enabled = false }
+            withMySpaceEffect { it.enabled = false }
         }
+    }
+
+    private fun resetEffectsToNeutral() {
+        setAllBandLevels(IntArray(NUM_BANDS))
+        setStrength(STRENGTH_3D, false)
+        setStrength(STRENGTH_BASS, false)
+        setStrength(STRENGTH_CLARITY, false)
+        setStrength(STRENGTH_CONCERT_HALL, false)
+        setStrength(STRENGTH_VIRTUAL, false)
+        setStrength(STRENGTH_TUBE_AMP, false)
     }
 
     fun isSpeakerOutput(context: Context): Boolean {
@@ -283,6 +296,17 @@ object SoundAliveCore {
     fun applyPreferences(context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val enabled = prefs.getBoolean(PREF_ENABLE, false)
+        if (enabled) {
+            applySavedParameters(context, true)
+        } else {
+            resetEffectsToNeutral()
+            withSaEffect { it.enabled = false }
+            withMySpaceEffect { it.enabled = false }
+        }
+    }
+
+    private fun applySavedParameters(context: Context, enabled: Boolean) {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val preset = prefs.getString(PREF_PRESET, PRESET_NORMAL.toString())?.toIntOrNull()
             ?: PRESET_NORMAL
         val concertHallMode =
@@ -296,7 +320,7 @@ object SoundAliveCore {
         setStrength(STRENGTH_CLARITY, prefs.getBoolean(PREF_CLARITY, false))
         setStrength(STRENGTH_VIRTUAL, prefs.getBoolean(PREF_VIRTUAL, false))
         setStrength(STRENGTH_TUBE_AMP, prefs.getBoolean(PREF_TUBE_AMP, false))
+        withSaEffect { it.enabled = enabled }
         setConcertHallMode(concertHallMode, enabled)
-        setEnabled(enabled, concertHallMode)
     }
 }

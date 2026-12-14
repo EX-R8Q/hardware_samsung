@@ -83,12 +83,7 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
         val key = preference.key
         when {
             preference == switchBar -> {
-                val enabled = newValue as Boolean
-                if (enabled) {
-                    val preset = presetPref.value?.toIntOrNull() ?: SoundAliveCore.PRESET_NORMAL
-                    SoundAliveCore.applyPreset(requireContext(), preset)
-                }
-                SoundAliveCore.setEnabled(enabled, currentConcertHallMode())
+                SoundAliveCore.setEnabled(requireContext(), newValue as Boolean)
             }
             preference == presetPref -> {
                 val preset = (newValue as String).toIntOrNull() ?: SoundAliveCore.PRESET_NORMAL
@@ -121,9 +116,6 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
         }
         return true
     }
-
-    private fun currentConcertHallMode(): Int =
-        concertHallPref.value?.toIntOrNull() ?: SoundAliveCore.CONCERT_HALL_OFF
 
     private fun updateSliders(levels: IntArray) {
         for (i in 0 until SoundAliveCore.NUM_BANDS) {
