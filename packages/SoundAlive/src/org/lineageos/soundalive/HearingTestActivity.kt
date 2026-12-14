@@ -11,6 +11,7 @@ import android.media.AudioTrack
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
@@ -45,6 +46,7 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
     private var trialIndex = 0
     private var testActive = false
     private var testCompleted = false
+    private var effectsBypassed = false
 
     private val pendingToneRunnable = Runnable {
         if (!testActive || trialIndex >= TOTAL_TRIALS) return@Runnable
@@ -53,7 +55,11 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
         val freqIndex = band % AdaptSoundCore.BANDS_PER_EAR
         val freqHz = AdaptSoundCore.BAND_FREQUENCIES_HZ[freqIndex]
         val level = gains[band]
-        tonePlayer.start(freqHz, freqIndex, isRightEar, level)
+        Log.i(
+            TAG,
+            "Trial ${trialIndex + 1}/$TOTAL_TRIALS: ${if (isRightEar) "RIGHT" else "LEFT"} ${freqHz}Hz level=$level",
+        )
+        tonePlayer.setStimulus(trialIndex, freqHz, freqIndex, isRightEar, level)
         yesButton.isEnabled = true
         noButton.isEnabled = true
     }
@@ -101,7 +107,7 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
         tonePlayer.stop()
         if (testActive && !testCompleted) {
             testActive = false
-            AdaptSoundCore.setTemporarilyBypassed(this, false)
+            restoreBypassedEffects(restoreAdaptSound = true)
             introContainer.visibility = View.VISIBLE
             runningContainer.visibility = View.GONE
         }
@@ -110,9 +116,7 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
     override fun onDestroy() {
         handler.removeCallbacks(pendingToneRunnable)
         tonePlayer.stop()
-        if (!testCompleted) {
-            AdaptSoundCore.setTemporarilyBypassed(this, false)
-        }
+        restoreBypassedEffects(restoreAdaptSound = !testCompleted)
         super.onDestroy()
     }
 
@@ -156,17 +160,37 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
         testActive = true
         testCompleted = false
 
-        // Bypass Adapt Sound while measuring raw hearing thresholds
-        AdaptSoundCore.setTemporarilyBypassed(this, true)
+        // Bypass all session-0 post-processing (Adapt Sound, Dolby Atmos virtualizer,
+        // SoundAlive EQ/3D/Concert Hall) so L/R channels stay strictly isolated and flat.
+        bypassAllEffects()
+        tonePlayer.open()
 
         introContainer.visibility = View.GONE
         runningContainer.visibility = View.VISIBLE
         presentCurrentTrial()
     }
 
+    private fun bypassAllEffects() {
+        if (effectsBypassed) return
+        effectsBypassed = true
+        AdaptSoundCore.setTemporarilyBypassed(this, true)
+        DolbyCore.setTemporarilyBypassed(this, true)
+        SoundAliveCore.setTemporarilyBypassed(this, true)
+    }
+
+    private fun restoreBypassedEffects(restoreAdaptSound: Boolean) {
+        if (!effectsBypassed) return
+        effectsBypassed = false
+        DolbyCore.setTemporarilyBypassed(this, false)
+        SoundAliveCore.setTemporarilyBypassed(this, false)
+        if (restoreAdaptSound) {
+            AdaptSoundCore.setTemporarilyBypassed(this, false)
+        }
+    }
+
     private fun presentCurrentTrial() {
         handler.removeCallbacks(pendingToneRunnable)
-        tonePlayer.stop()
+        tonePlayer.clearStimulus()
 
         if (trialIndex >= TOTAL_TRIALS) {
             completeTest()
@@ -207,6 +231,7 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
         tonePlayer.stop()
 
         AdaptSoundCore.applyCustomTestResult(this, gains)
+        restoreBypassedEffects(restoreAdaptSound = false)
         Toast.makeText(this, R.string.adapt_sound_test_complete, Toast.LENGTH_SHORT).show()
         setResult(RESULT_OK)
         finish()
@@ -225,24 +250,47 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
         }
 
     private class TonePlayer {
-        private val running = AtomicBoolean(false)
+        private data class Stimulus(
+            val id: Int,
+            val freqHz: Int,
+            val freqIndex: Int,
+            val isRightEar: Boolean,
+            val level: Int,
+        )
+
         private val trackLock = Any()
+        private var sessionToken: AtomicBoolean? = null
         private var track: AudioTrack? = null
         private var worker: Thread? = null
 
-        fun start(freqHz: Int, freqIndex: Int, isRightEar: Boolean, level: Int) {
+        @Volatile
+        private var currentStimulus: Stimulus? = null
+
+        fun open() {
             stop()
-            running.set(true)
+            val token = AtomicBoolean(true)
+            sessionToken = token
+            currentStimulus = null
             val thread =
                 Thread({
-                    playLoop(freqHz, freqIndex, isRightEar, level)
+                    playLoop(token)
                 }, "AdaptSoundTonePlayer")
             worker = thread
             thread.start()
         }
 
+        fun setStimulus(id: Int, freqHz: Int, freqIndex: Int, isRightEar: Boolean, level: Int) {
+            currentStimulus = Stimulus(id, freqHz, freqIndex, isRightEar, level)
+        }
+
+        fun clearStimulus() {
+            currentStimulus = null
+        }
+
         fun stop() {
-            running.set(false)
+            currentStimulus = null
+            sessionToken?.set(false)
+            sessionToken = null
             synchronized(trackLock) {
                 track?.let { t ->
                     runCatching {
@@ -253,12 +301,12 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
                 }
             }
             worker?.let { t ->
-                runCatching { t.join(400) }
+                runCatching { t.join(500) }
             }
             worker = null
         }
 
-        private fun playLoop(freqHz: Int, freqIndex: Int, isRightEar: Boolean, level: Int) {
+        private fun buildCycleBuffer(stim: Stimulus): FloatArray {
             val sampleRate = SAMPLE_RATE_HZ
             val toneFrames = (sampleRate * TONE_DURATION_MS) / 1000
             val rampFrames = (sampleRate * RAMP_DURATION_MS) / 1000
@@ -267,13 +315,13 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
 
             // Calibrated amplitude in dBFS: level 5 -> -54 dBFS up to level 40 -> -12 dBFS
             // with gentle ISO 226 RETSPL compensation for low and high frequency bands.
-            val baseDb = -54.0 + ((level - AdaptSoundCore.MIN_GAIN) * 42.0) / 35.0
-            val compDb = RETSPL_OFFSET_DB.getOrElse(freqIndex) { 0.0 }
+            val baseDb = -54.0 + ((stim.level - AdaptSoundCore.MIN_GAIN) * 42.0) / 35.0
+            val compDb = RETSPL_OFFSET_DB.getOrElse(stim.freqIndex) { 0.0 }
             val totalDb = (baseDb + compDb).coerceAtMost(-6.0)
             val amplitude = 10.0.pow(totalDb / 20.0)
 
             val cycleBuffer = FloatArray(cycleFrames * 2)
-            val angularStep = (2.0 * PI * freqHz) / sampleRate
+            val angularStep = (2.0 * PI * stim.freqHz) / sampleRate
             for (i in 0 until toneFrames) {
                 val env =
                     when {
@@ -285,7 +333,7 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
                         else -> 1.0
                     }
                 val sample = (sin(angularStep * i) * amplitude * env).toFloat()
-                if (isRightEar) {
+                if (stim.isRightEar) {
                     cycleBuffer[i * 2] = 0f
                     cycleBuffer[i * 2 + 1] = sample
                 } else {
@@ -293,14 +341,18 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
                     cycleBuffer[i * 2 + 1] = 0f
                 }
             }
+            return cycleBuffer
+        }
 
+        private fun playLoop(token: AtomicBoolean) {
+            val sampleRate = SAMPLE_RATE_HZ
             val minBufBytes =
                 AudioTrack.getMinBufferSize(
                     sampleRate,
                     AudioFormat.CHANNEL_OUT_STEREO,
                     AudioFormat.ENCODING_PCM_FLOAT,
                 )
-            val bufferBytes = maxOf(minBufBytes * 2, CHUNK_FRAMES * 2 * 4)
+            val bufferBytes = maxOf(minBufBytes, CHUNK_FRAMES * 2 * 4)
 
             val audioTrack =
                 runCatching {
@@ -320,11 +372,12 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
                         )
                         .setBufferSizeInBytes(bufferBytes)
                         .setTransferMode(AudioTrack.MODE_STREAM)
+                        .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
                         .build()
                 }.getOrNull() ?: return
 
             synchronized(trackLock) {
-                if (!running.get()) {
+                if (!token.get()) {
                     runCatching { audioTrack.release() }
                     return
                 }
@@ -334,16 +387,43 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
             try {
                 audioTrack.play()
                 val chunkSamples = CHUNK_FRAMES * 2
+                val silenceChunk = FloatArray(chunkSamples)
+                val outChunk = FloatArray(chunkSamples)
+                var activeId = -1
+                var cycleBuffer = FloatArray(0)
                 var offset = 0
-                while (running.get()) {
-                    val remaining = cycleBuffer.size - offset
-                    val count = minOf(chunkSamples, remaining)
-                    val written = audioTrack.write(cycleBuffer, offset, count, AudioTrack.WRITE_BLOCKING)
-                    if (written <= 0) break
-                    offset += written
-                    if (offset >= cycleBuffer.size) {
+
+                while (token.get()) {
+                    val stim = currentStimulus
+                    if (stim == null) {
+                        activeId = -1
+                        offset = 0
+                        val written =
+                            audioTrack.write(silenceChunk, 0, chunkSamples, AudioTrack.WRITE_BLOCKING)
+                        if (written <= 0) break
+                        continue
+                    }
+
+                    if (stim.id != activeId) {
+                        cycleBuffer = buildCycleBuffer(stim)
+                        activeId = stim.id
                         offset = 0
                     }
+
+                    var filled = 0
+                    while (filled < chunkSamples) {
+                        val copy = minOf(chunkSamples - filled, cycleBuffer.size - offset)
+                        System.arraycopy(cycleBuffer, offset, outChunk, filled, copy)
+                        filled += copy
+                        offset += copy
+                        if (offset >= cycleBuffer.size) {
+                            offset = 0
+                        }
+                    }
+
+                    val written =
+                        audioTrack.write(outChunk, 0, chunkSamples, AudioTrack.WRITE_BLOCKING)
+                    if (written <= 0) break
                 }
             } finally {
                 synchronized(trackLock) {
@@ -363,12 +443,13 @@ class HearingTestActivity : CollapsingToolbarBaseActivity() {
             private const val TONE_DURATION_MS = 300
             private const val RAMP_DURATION_MS = 25
             private const val SILENCE_DURATION_MS = 250
-            private const val CHUNK_FRAMES = 1024
+            private const val CHUNK_FRAMES = 512
             private val RETSPL_OFFSET_DB = doubleArrayOf(6.0, 3.0, 0.0, 0.0, 0.0, 4.0)
         }
     }
 
     companion object {
+        private const val TAG = "HearingTestActivity"
         private const val TOTAL_TRIALS = AdaptSoundCore.TOTAL_BANDS * 3
         private const val INITIAL_GAIN = 20
         private const val INTER_TRIAL_DELAY_MS = 180L

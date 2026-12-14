@@ -293,6 +293,16 @@ object SoundAliveCore {
         }
     }
 
+    fun setTemporarilyBypassed(context: Context, bypassed: Boolean) {
+        if (bypassed) {
+            resetEffectsToNeutral()
+            withSaEffect { it.enabled = false }
+            withMySpaceEffect { it.enabled = false }
+        } else {
+            applyPreferences(context)
+        }
+    }
+
     fun applyPreferences(context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val enabled = prefs.getBoolean(PREF_ENABLE, false)

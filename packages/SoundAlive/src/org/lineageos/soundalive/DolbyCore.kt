@@ -113,6 +113,17 @@ object DolbyCore {
         }
     }
 
+    fun setTemporarilyBypassed(context: Context, bypassed: Boolean) {
+        if (bypassed) {
+            withDapEffect {
+                it.setParameter(EFFECT_PARAM_EFF_ENAB, 0)
+                it.enabled = false
+            }
+        } else {
+            applyPreferences(context)
+        }
+    }
+
     fun applyPreferences(context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
         val enabled = prefs.getBoolean(PREF_DOLBY_ENABLE, false)
