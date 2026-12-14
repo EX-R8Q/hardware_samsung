@@ -1,0 +1,29 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_library_shared {
+    name: "libeffectproxy_sec",
+    relative_install_path: "soundfx",
+    vendor: true,
+
+    srcs: ["EffectProxySec.cpp"],
+
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-fvisibility=hidden",
+    ],
+
+    include_dirs: ["frameworks/av/media/libeffects/factory"],
+
+    header_libs: ["libaudioeffects"],
+    shared_libs: [
+        "libcutils",
+        "libdl",
+        "libeffects",
+        "liblog",
+        "libutils",
+    ],
+}
