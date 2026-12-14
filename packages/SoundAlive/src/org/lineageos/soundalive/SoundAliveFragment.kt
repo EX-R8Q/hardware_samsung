@@ -5,6 +5,7 @@
 
 package org.lineageos.soundalive
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -18,6 +19,7 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
     private lateinit var switchBar: MainSwitchPreference
     private lateinit var dolbyEnablePref: SwitchPreferenceCompat
     private lateinit var dolbyProfilePref: ListPreference
+    private lateinit var adaptSoundPref: Preference
     private lateinit var presetPref: ListPreference
     private lateinit var concertHallPref: ListPreference
     private lateinit var bandSliders: List<SliderPreference>
@@ -41,6 +43,14 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
 
         dolbyProfilePref = findPreference<ListPreference>(DolbyCore.PREF_DOLBY_PROFILE)!!
         dolbyProfilePref.onPreferenceChangeListener = this
+
+        adaptSoundPref = findPreference<Preference>(AdaptSoundCore.PREF_ADAPT_SCREEN)!!
+        adaptSoundPref.isEnabled = AdaptSoundCore.isAvailable()
+        adaptSoundPref.summary = AdaptSoundCore.getSummary(requireContext())
+        adaptSoundPref.setOnPreferenceClickListener {
+            startActivity(Intent(requireContext(), AdaptSoundActivity::class.java))
+            true
+        }
 
         presetPref = findPreference<ListPreference>(SoundAliveCore.PREF_PRESET)!!
         presetPref.onPreferenceChangeListener = this
@@ -95,6 +105,8 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
         if (DolbyCore.isAvailable()) {
             dolbyEnablePref.isChecked = DolbyCore.isEnabled()
         }
+        adaptSoundPref.isEnabled = AdaptSoundCore.isAvailable()
+        adaptSoundPref.summary = AdaptSoundCore.getSummary(requireContext())
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {

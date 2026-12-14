@@ -33,6 +33,16 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        android:key="adapt_sound_category"
+        android:title="@string/adapt_sound_title">
+
+        <Preference
+            android:key="adapt_sound_screen"
+            android:title="@string/adapt_sound_title" />
+
+    </PreferenceCategory>
+
     <com.android.settingslib.widget.MainSwitchPreference
         android:defaultValue="false"
         android:key="soundalive_enable"

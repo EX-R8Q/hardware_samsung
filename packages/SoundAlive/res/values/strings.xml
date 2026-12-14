@@ -73,4 +73,41 @@
     <string name="dolby_profile_game_2">Game 2</string>
     <string name="dolby_profile_spatial_audio">Spatial audio</string>
     <string name="dolby_profile_off">No profile</string>
+
+    <!-- Adapt Sound -->
+    <string name="adapt_sound_title">Adapt Sound</string>
+    <string name="adapt_sound_top_intro_summary">Personalize headphone audio for your ears using age-based presets, a hearing test, or per-ear frequency tuning</string>
+    <string name="adapt_sound_profile_category">Profile</string>
+    <string name="adapt_sound_profile_title">Hearing profile</string>
+    <string name="adapt_sound_profile_off">Off</string>
+    <string name="adapt_sound_profile_under_30">Under 30 years old</string>
+    <string name="adapt_sound_profile_30_to_60">30 to 60 years old</string>
+    <string name="adapt_sound_profile_over_60">Over 60 years old</string>
+    <string name="adapt_sound_profile_custom">Personalized</string>
+    <string name="adapt_sound_summary_with_tone">%1$s (%2$s)</string>
+    <string name="adapt_sound_pref_title">Sound preference</string>
+    <string name="adapt_sound_pref_clear">Clear</string>
+    <string name="adapt_sound_pref_soft">Soft</string>
+    <string name="adapt_sound_hearing_test_title">Personalize your sound</string>
+    <string name="adapt_sound_hearing_test_summary">Take a hearing test with headphones to measure each ear</string>
+    <string name="adapt_sound_reset_title">Reset personalized profile</string>
+    <string name="adapt_sound_reset_summary">Restore flat response for custom left and right ear bands</string>
+    <string name="adapt_sound_left_ear_category">Left ear</string>
+    <string name="adapt_sound_right_ear_category">Right ear</string>
+    <string name="adapt_sound_gain_min" translatable="false">5</string>
+    <string name="adapt_sound_gain_max" translatable="false">40</string>
+    <string name="adapt_sound_ear_left">Left ear</string>
+    <string name="adapt_sound_ear_right">Right ear</string>
+    <string name="adapt_sound_test_intro_body">Find a quiet place, put on your headphones, and set media volume to about 50–60%. You will hear 36 short beeps across 6 frequencies in each ear. Tap Yes if you can hear the beep, or No if you cannot.</string>
+    <string name="adapt_sound_headphones_connected">Headphones connected. Ready to start.</string>
+    <string name="adapt_sound_headphones_not_connected">Connect wired, USB, or Bluetooth headphones to take the hearing test.</string>
+    <string name="adapt_sound_connect_headphones_toast">Connect headphones to start the hearing test</string>
+    <string name="adapt_sound_test_start">Start</string>
+    <string name="adapt_sound_test_progress">Tone %1$d of %2$d (%3$d%%)</string>
+    <string name="adapt_sound_test_stimulus">%1$s • %2$s</string>
+    <string name="adapt_sound_test_prompt">Can you hear the beep?</string>
+    <string name="adapt_sound_test_yes">Yes</string>
+    <string name="adapt_sound_test_no">No</string>
+    <string name="adapt_sound_test_cancel">Cancel</string>
+    <string name="adapt_sound_test_complete">Personalized sound profile applied</string>
 </resources>

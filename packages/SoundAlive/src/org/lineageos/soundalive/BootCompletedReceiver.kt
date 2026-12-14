@@ -12,6 +12,7 @@ import android.content.Intent
 class BootCompletedReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         DolbyCore.applyPreferences(context)
+        AdaptSoundCore.applyPreferences(context)
         SoundAliveCore.applyPreferences(context)
     }
 }

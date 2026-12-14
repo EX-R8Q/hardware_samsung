@@ -32,6 +32,17 @@ enum {
 constexpr uint32_t kProxyReplySizeMax = 64 * 1024;  // must be power of two
 constexpr uint32_t kProxyReplySizeDefault = 32;     // must be power of two
 
+// Adapt Sound (MySound / dha) proxy UUID from audio_effects.xml:
+// 37155c20-50bb-11e3-9fac-0002a5d5c51b
+constexpr effect_uuid_t kMySoundProxyUuid = {
+        0x37155c20, 0x50bb, 0x11e3, 0x9fac, {0x00, 0x02, 0xa5, 0xd5, 0xc5, 0x1b},
+};
+constexpr uint32_t kMySoundGainBytes = 12;
+
+bool IsSameUuid(const effect_uuid_t& a, const effect_uuid_t& b) {
+    return memcmp(&a, &b, sizeof(effect_uuid_t)) == 0;
+}
+
 struct EffectContext {
     const struct effect_interface_s* common_itfe;
     sub_effect_entry_t** sube;
@@ -176,6 +187,27 @@ int Effect_command(effect_handle_t self, uint32_t cmdCode, uint32_t cmdSize, voi
         }
         if (tmpSize > *replySize) {
             tmpSize = *replySize;
+        }
+    }
+
+    // Adapt Sound (MySound / dha) expects 12 gain bytes in param->data with
+    // psize == 12 and vsize == 0 (libmysound.so checks psize == 12 while
+    // Offload_MySound in libaudioeffectoffload.so checks psize + vsize == 12).
+    // Android's Java AudioEffect JNI rejects vsize == 0, so apps pass a dummy
+    // value byte; strip it here before forwarding to both sub-effects.
+    uint8_t mySoundNormalized[sizeof(effect_param_t) + kMySoundGainBytes];
+    if (cmdCode == EFFECT_CMD_SET_PARAM && pCmdData != nullptr &&
+        cmdSize >= sizeof(effect_param_t) + kMySoundGainBytes &&
+        IsSameUuid(pContext->uuid, kMySoundProxyUuid)) {
+        const auto* orig = reinterpret_cast<const effect_param_t*>(pCmdData);
+        if (orig->psize == kMySoundGainBytes && orig->vsize > 0) {
+            auto* norm = reinterpret_cast<effect_param_t*>(mySoundNormalized);
+            norm->status = orig->status;
+            norm->psize = kMySoundGainBytes;
+            norm->vsize = 0;
+            memcpy(norm->data, orig->data, kMySoundGainBytes);
+            pCmdData = mySoundNormalized;
+            cmdSize = sizeof(mySoundNormalized);
         }
     }
 

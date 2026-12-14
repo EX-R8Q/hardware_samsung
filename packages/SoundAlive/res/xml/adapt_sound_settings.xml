@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/adapt_sound_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="adapt_sound_top_intro"
+        android:title="@string/adapt_sound_top_intro_summary" />
+
+    <PreferenceCategory
+        android:key="adapt_sound_profile_category"
+        android:title="@string/adapt_sound_profile_category">
+
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/adapt_sound_profile_entries"
+            android:entryValues="@array/adapt_sound_profile_values"
+            android:key="adapt_sound_profile"
+            android:title="@string/adapt_sound_profile_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="0"
+            android:entries="@array/adapt_sound_pref_entries"
+            android:entryValues="@array/adapt_sound_pref_values"
+            android:key="adapt_sound_preference"
+            android:title="@string/adapt_sound_pref_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            android:key="adapt_sound_hearing_test"
+            android:summary="@string/adapt_sound_hearing_test_summary"
+            android:title="@string/adapt_sound_hearing_test_title" />
+
+        <Preference
+            android:key="adapt_sound_reset"
+            android:summary="@string/adapt_sound_reset_summary"
+            android:title="@string/adapt_sound_reset_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="adapt_sound_left_ear_category"
+        android:title="@string/adapt_sound_left_ear_category">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_0"
+            android:max="40"
+            android:title="@string/soundalive_band_250hz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_1"
+            android:max="40"
+            android:title="@string/soundalive_band_500hz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_2"
+            android:max="40"
+            android:title="@string/soundalive_band_1khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_3"
+            android:max="40"
+            android:title="@string/soundalive_band_2khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_4"
+            android:max="40"
+            android:title="@string/soundalive_band_4khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_5"
+            android:max="40"
+            android:title="@string/soundalive_band_8khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="adapt_sound_right_ear_category"
+        android:title="@string/adapt_sound_right_ear_category">
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_6"
+            android:max="40"
+            android:title="@string/soundalive_band_250hz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_7"
+            android:max="40"
+            android:title="@string/soundalive_band_500hz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_8"
+            android:max="40"
+            android:title="@string/soundalive_band_1khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_9"
+            android:max="40"
+            android:title="@string/soundalive_band_2khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_10"
+            android:max="40"
+            android:title="@string/soundalive_band_4khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="5"
+            android:key="adapt_sound_band_11"
+            android:max="40"
+            android:title="@string/soundalive_band_8khz"
+            app:min="5"
+            app:seekBarIncrement="5"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

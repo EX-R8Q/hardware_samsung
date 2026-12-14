@@ -59,4 +59,30 @@
         <item>8</item>
         <item>5</item>
     </string-array>
+
+    <string-array name="adapt_sound_profile_entries">
+        <item>@string/adapt_sound_profile_off</item>
+        <item>@string/adapt_sound_profile_under_30</item>
+        <item>@string/adapt_sound_profile_30_to_60</item>
+        <item>@string/adapt_sound_profile_over_60</item>
+        <item>@string/adapt_sound_profile_custom</item>
+    </string-array>
+
+    <string-array name="adapt_sound_profile_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+
+    <string-array name="adapt_sound_pref_entries">
+        <item>@string/adapt_sound_pref_clear</item>
+        <item>@string/adapt_sound_pref_soft</item>
+    </string-array>
+
+    <string-array name="adapt_sound_pref_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
 </resources>

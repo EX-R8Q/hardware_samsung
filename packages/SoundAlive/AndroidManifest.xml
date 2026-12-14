@@ -35,6 +35,16 @@
                 android:value="system_sounds_and_vibrations_category" />
         </activity>
 
+        <activity
+            android:name=".AdaptSoundActivity"
+            android:exported="false"
+            android:label="@string/adapt_sound_title" />
+
+        <activity
+            android:name=".HearingTestActivity"
+            android:exported="false"
+            android:label="@string/adapt_sound_hearing_test_title" />
+
         <provider
             android:name=".SoundAliveSearchIndexablesProvider"
             android:exported="true"
