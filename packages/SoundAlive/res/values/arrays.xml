@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string-array name="soundalive_preset_entries">
+        <item>@string/soundalive_preset_normal</item>
+        <item>@string/soundalive_preset_pop</item>
+        <item>@string/soundalive_preset_classic</item>
+        <item>@string/soundalive_preset_jazz</item>
+        <item>@string/soundalive_preset_rock</item>
+        <item>@string/soundalive_preset_custom</item>
+    </string-array>
+
+    <string-array name="soundalive_preset_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+
+    <string-array name="soundalive_concert_hall_entries">
+        <item>@string/soundalive_concert_hall_off</item>
+        <item>@string/soundalive_concert_hall_studio</item>
+        <item>@string/soundalive_concert_hall_hall</item>
+        <item>@string/soundalive_concert_hall_club</item>
+    </string-array>
+
+    <string-array name="soundalive_concert_hall_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+</resources>

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/soundalive_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="soundalive_top_intro"
+        android:title="@string/soundalive_top_intro_summary" />
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:defaultValue="false"
+        android:key="soundalive_enable"
+        android:title="@string/soundalive_enable_title" />
+
+    <PreferenceCategory
+        android:key="soundalive_eq_category"
+        android:title="@string/soundalive_eq_category">
+
+        <ListPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:entries="@array/soundalive_preset_entries"
+            android:entryValues="@array/soundalive_preset_values"
+            android:key="soundalive_preset"
+            android:title="@string/soundalive_preset_title"
+            app:useSimpleSummaryProvider="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_0"
+            android:max="12"
+            android:title="@string/soundalive_band_63hz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_1"
+            android:max="12"
+            android:title="@string/soundalive_band_125hz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_2"
+            android:max="12"
+            android:title="@string/soundalive_band_250hz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_3"
+            android:max="12"
+            android:title="@string/soundalive_band_500hz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_4"
+            android:max="12"
+            android:title="@string/soundalive_band_1khz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_5"
+            android:max="12"
+            android:title="@string/soundalive_band_2khz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_6"
+            android:max="12"
+            android:title="@string/soundalive_band_4khz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_7"
+            android:max="12"
+            android:title="@string/soundalive_band_8khz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <com.android.settingslib.widget.SliderPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_band_8"
+            android:max="12"
+            android:title="@string/soundalive_band_16khz"
+            app:min="-12"
+            app:seekBarIncrement="1"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true" />
+
+        <Preference
+            android:dependency="soundalive_enable"
+            android:key="soundalive_eq_reset"
+            android:summary="@string/soundalive_eq_reset_summary"
+            android:title="@string/soundalive_eq_reset_title" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="soundalive_effects_category"
+        android:title="@string/soundalive_effects_category">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_3d"
+            android:summary="@string/soundalive_3d_summary"
+            android:title="@string/soundalive_3d_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_bass"
+            android:summary="@string/soundalive_bass_summary"
+            android:title="@string/soundalive_bass_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_clarity"
+            android:summary="@string/soundalive_clarity_summary"
+            android:title="@string/soundalive_clarity_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_virtual"
+            android:summary="@string/soundalive_virtual_summary"
+            android:title="@string/soundalive_virtual_title" />
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:dependency="soundalive_enable"
+            android:key="soundalive_tube_amp"
+            android:summary="@string/soundalive_tube_amp_summary"
+            android:title="@string/soundalive_tube_amp_title" />
+
+        <ListPreference
+            android:defaultValue="0"
+            android:dependency="soundalive_enable"
+            android:entries="@array/soundalive_concert_hall_entries"
+            android:entryValues="@array/soundalive_concert_hall_values"
+            android:key="soundalive_concert_hall"
+            android:title="@string/soundalive_concert_hall_title"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

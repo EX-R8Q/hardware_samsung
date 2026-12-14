@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Title -->
+    <string name="soundalive_title" translatable="false">SoundAlive</string>
+
+    <!-- Intro -->
+    <string name="soundalive_top_intro_summary">Customize equalizer presets, 9-band frequency response, and audio enhancement effects</string>
+
+    <!-- Switch bar -->
+    <string name="soundalive_enable_title">Enable SoundAlive</string>
+
+    <!-- Equalizer -->
+    <string name="soundalive_eq_category">Equalizer</string>
+    <string name="soundalive_preset_title">Preset</string>
+    <string name="soundalive_preset_normal">Normal</string>
+    <string name="soundalive_preset_pop">Pop</string>
+    <string name="soundalive_preset_rock">Rock</string>
+    <string name="soundalive_preset_jazz">Jazz</string>
+    <string name="soundalive_preset_classic">Classic</string>
+    <string name="soundalive_preset_custom">Custom</string>
+
+    <string name="soundalive_band_63hz" translatable="false">63 Hz</string>
+    <string name="soundalive_band_125hz" translatable="false">125 Hz</string>
+    <string name="soundalive_band_250hz" translatable="false">250 Hz</string>
+    <string name="soundalive_band_500hz" translatable="false">500 Hz</string>
+    <string name="soundalive_band_1khz" translatable="false">1 kHz</string>
+    <string name="soundalive_band_2khz" translatable="false">2 kHz</string>
+    <string name="soundalive_band_4khz" translatable="false">4 kHz</string>
+    <string name="soundalive_band_8khz" translatable="false">8 kHz</string>
+    <string name="soundalive_band_16khz" translatable="false">16 kHz</string>
+
+    <string name="soundalive_db_min" translatable="false">-12 dB</string>
+    <string name="soundalive_db_max" translatable="false">+12 dB</string>
+
+    <string name="soundalive_eq_reset_title">Reset equalizer</string>
+    <string name="soundalive_eq_reset_summary">Restore flat frequency response</string>
+
+    <!-- Effects -->
+    <string name="soundalive_effects_category">Sound effects</string>
+    <string name="soundalive_3d_title">3D surround</string>
+    <string name="soundalive_3d_summary">Enhance spatial stereo width</string>
+    <string name="soundalive_bass_title">Bass boost</string>
+    <string name="soundalive_bass_summary">Emphasize low-frequency bass response</string>
+    <string name="soundalive_clarity_title">Clarity</string>
+    <string name="soundalive_clarity_summary">Enhance vocal and high-frequency detail</string>
+    <string name="soundalive_virtual_title">SoundAlive+</string>
+    <string name="soundalive_virtual_summary">Recreate rich virtual surround sound</string>
+    <string name="soundalive_tube_amp_title">Tube Amp Pro</string>
+    <string name="soundalive_tube_amp_summary">Simulate the warm timbre of a vacuum tube amplifier</string>
+
+    <!-- Concert Hall -->
+    <string name="soundalive_concert_hall_title">Concert hall</string>
+    <string name="soundalive_concert_hall_off">Off</string>
+    <string name="soundalive_concert_hall_studio">Studio</string>
+    <string name="soundalive_concert_hall_hall">Concert hall</string>
+    <string name="soundalive_concert_hall_club">Club</string>
+</resources>
