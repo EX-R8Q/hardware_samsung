@@ -35,4 +35,28 @@
         <item>2</item>
         <item>3</item>
     </string-array>
+
+    <string-array name="dolby_profile_entries">
+        <item>@string/dolby_profile_auto</item>
+        <item>@string/dolby_profile_movie</item>
+        <item>@string/dolby_profile_music</item>
+        <item>@string/dolby_profile_voice</item>
+        <item>@string/dolby_profile_game</item>
+        <item>@string/dolby_profile_game_1</item>
+        <item>@string/dolby_profile_game_2</item>
+        <item>@string/dolby_profile_spatial_audio</item>
+        <item>@string/dolby_profile_off</item>
+    </string-array>
+
+    <string-array name="dolby_profile_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>5</item>
+    </string-array>
 </resources>

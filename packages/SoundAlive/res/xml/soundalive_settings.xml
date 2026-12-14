@@ -12,6 +12,27 @@
         android:key="soundalive_top_intro"
         android:title="@string/soundalive_top_intro_summary" />
 
+    <PreferenceCategory
+        android:key="dolby_category"
+        android:title="@string/dolby_title">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="false"
+            android:key="dolby_enable"
+            android:summary="@string/dolby_summary"
+            android:title="@string/dolby_enable_title" />
+
+        <ListPreference
+            android:defaultValue="0"
+            android:dependency="dolby_enable"
+            android:entries="@array/dolby_profile_entries"
+            android:entryValues="@array/dolby_profile_values"
+            android:key="dolby_profile"
+            android:title="@string/dolby_profile_title"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
     <com.android.settingslib.widget.MainSwitchPreference
         android:defaultValue="false"
         android:key="soundalive_enable"

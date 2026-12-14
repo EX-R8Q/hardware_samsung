@@ -16,6 +16,8 @@ import com.android.settingslib.widget.SliderPreference
 class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPreferenceChangeListener {
 
     private lateinit var switchBar: MainSwitchPreference
+    private lateinit var dolbyEnablePref: SwitchPreferenceCompat
+    private lateinit var dolbyProfilePref: ListPreference
     private lateinit var presetPref: ListPreference
     private lateinit var concertHallPref: ListPreference
     private lateinit var bandSliders: List<SliderPreference>
@@ -30,6 +32,15 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
         val available = SoundAliveCore.isAvailable()
         switchBar.isEnabled = available
         switchBar.isChecked = available && SoundAliveCore.isEnabled()
+
+        dolbyEnablePref = findPreference<SwitchPreferenceCompat>(DolbyCore.PREF_DOLBY_ENABLE)!!
+        dolbyEnablePref.onPreferenceChangeListener = this
+        val dolbyAvailable = DolbyCore.isAvailable()
+        dolbyEnablePref.isEnabled = dolbyAvailable
+        dolbyEnablePref.isChecked = dolbyAvailable && DolbyCore.isEnabled()
+
+        dolbyProfilePref = findPreference<ListPreference>(DolbyCore.PREF_DOLBY_PROFILE)!!
+        dolbyProfilePref.onPreferenceChangeListener = this
 
         presetPref = findPreference<ListPreference>(SoundAliveCore.PREF_PRESET)!!
         presetPref.onPreferenceChangeListener = this
@@ -79,11 +90,27 @@ class SoundAliveFragment : SettingsBasePreferenceFragment(), Preference.OnPrefer
         updateSliders(initialBands)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (DolbyCore.isAvailable()) {
+            dolbyEnablePref.isChecked = DolbyCore.isEnabled()
+        }
+    }
+
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
         val key = preference.key
         when {
             preference == switchBar -> {
                 SoundAliveCore.setEnabled(requireContext(), newValue as Boolean)
+            }
+            preference == dolbyEnablePref -> {
+                DolbyCore.setEnabled(requireContext(), newValue as Boolean)
+            }
+            preference == dolbyProfilePref -> {
+                val profile = (newValue as String).toIntOrNull() ?: DolbyCore.PROFILE_AUTO
+                if (dolbyEnablePref.isChecked) {
+                    DolbyCore.setProfile(profile)
+                }
             }
             preference == presetPref -> {
                 val preset = (newValue as String).toIntOrNull() ?: SoundAliveCore.PRESET_NORMAL
